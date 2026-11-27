@@ -1,0 +1,80 @@
+import { type SQLiteDatabase } from 'expo-sqlite';
+
+export type Bloco = {
+  id: number;
+  nome: string;
+  bloco_pai_id: number | null;
+};
+
+export type Card = {
+  id: number;
+  bloco_id: number;
+  pergunta: string;
+  resposta: string;
+  proxima_revisao: string | null;
+  intervalo_dias: number;
+};
+
+// BLOCOS
+
+export async function criarBloco(
+  db: SQLiteDatabase,
+  nome: string,
+  blocoPaiId: number | null = null
+) {
+  const r = await db.runAsync(
+    'INSERT INTO blocos (nome, bloco_pai_id) VALUES (?, ?)',
+    nome,
+    blocoPaiId
+  );
+  return r.lastInsertRowId;
+}
+
+export async function listarBlocos(
+  db: SQLiteDatabase,
+  blocoPaiId: number | null = null
+) {
+  if (blocoPaiId === null) {
+    return db.getAllAsync<Bloco>(
+      'SELECT * FROM blocos WHERE bloco_pai_id IS NULL ORDER BY nome'
+    );
+  }
+  return db.getAllAsync<Bloco>(
+    'SELECT * FROM blocos WHERE bloco_pai_id = ? ORDER BY nome',
+    blocoPaiId
+  );
+}
+
+// CARDS
+
+export async function criarCard(
+  db: SQLiteDatabase,
+  blocoId: number,
+  pergunta: string,
+  resposta: string
+) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const r = await db.runAsync(
+    'INSERT INTO cards (bloco_id, pergunta, resposta, proxima_revisao) VALUES (?, ?, ?, ?)',
+    blocoId,
+    pergunta,
+    resposta,
+    hoje
+  );
+  return r.lastInsertRowId;
+}
+
+export async function listarCards(db: SQLiteDatabase, blocoId: number) {
+  return db.getAllAsync<Card>(
+    'SELECT * FROM cards WHERE bloco_id = ? ORDER BY id',
+    blocoId
+  );
+}
+
+export async function listarCardsParaRevisar(db: SQLiteDatabase) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  return db.getAllAsync<Card>(
+    'SELECT * FROM cards WHERE proxima_revisao <= ? ORDER BY proxima_revisao',
+    hoje
+  );
+}

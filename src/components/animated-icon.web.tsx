@@ -106,3 +106,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
 });
+
+
+import { useSQLiteContext } from 'expo-sqlite';
+import { criarBloco } from '@/db/cards';
+
+const db = useSQLiteContext();
+await criarBloco(db, 'Direito Tributário');
