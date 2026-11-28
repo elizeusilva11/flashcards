@@ -1,5 +1,6 @@
 import { type SQLiteDatabase } from 'expo-sqlite';
-
+import { calcularProximaRevisao, type Resposta } from '@/services/revisao';
+import { dataISO } from '@/services/revisao';
 export type Bloco = {
   id: number;
   nome: string;
@@ -53,7 +54,7 @@ export async function criarCard(
   pergunta: string,
   resposta: string
 ) {
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = dataISO();
   const r = await db.runAsync(
     'INSERT INTO cards (bloco_id, pergunta, resposta, proxima_revisao) VALUES (?, ?, ?, ?)',
     blocoId,
@@ -77,4 +78,26 @@ export async function listarCardsParaRevisar(db: SQLiteDatabase) {
     'SELECT * FROM cards WHERE proxima_revisao <= ? ORDER BY proxima_revisao',
     hoje
   );
+
+
+}
+export async function registrarRevisao(
+  db: SQLiteDatabase,
+  card: Card,
+  resposta: Resposta
+) {
+  const { intervalo_dias, proxima_revisao } = calcularProximaRevisao(
+    card.intervalo_dias,
+    resposta
+  );
+  await db.runAsync(
+    'UPDATE cards SET intervalo_dias = ?, proxima_revisao = ? WHERE id = ?',
+    intervalo_dias,
+    proxima_revisao,
+    card.id
+  );
+}
+
+export async function listarTodosBlocos(db: SQLiteDatabase) {
+  return db.getAllAsync<Bloco>('SELECT * FROM blocos ORDER BY nome');
 }
