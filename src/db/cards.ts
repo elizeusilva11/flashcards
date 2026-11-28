@@ -101,3 +101,22 @@ export async function registrarRevisao(
 export async function listarTodosBlocos(db: SQLiteDatabase) {
   return db.getAllAsync<Bloco>('SELECT * FROM blocos ORDER BY nome');
 }
+
+
+export async function atualizarCard(
+  db: SQLiteDatabase,
+  id: number,
+  pergunta: string,
+  resposta: string
+) {
+  await db.runAsync(
+    'UPDATE cards SET pergunta = ?, resposta = ? WHERE id = ?',
+    pergunta,
+    resposta,
+    id
+  );
+}
+
+export async function excluirCard(db: SQLiteDatabase, id: number) {
+  await db.runAsync('DELETE FROM cards WHERE id = ?', id);
+}

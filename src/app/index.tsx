@@ -3,26 +3,36 @@ import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import NovoBloco from '@/telas/Novobloco';
 import NovoCartao from '@/telas/Novocartao';
+import Meuscards from '@/telas/meus_cards';
+
+const ABAS =[
+  { id: 'bloco', rotulo: 'Novo bloco' },
+  { id: 'cartao', rotulo: 'Novo cartão' },
+  { id: 'cards', rotulo: 'Meus cards' }
+
+]as const;
 
 export default function Inicio() {
-  const [aba, setAba] = useState<'bloco' | 'cartao'>('bloco');
+  const [aba, setAba] = useState<'bloco' | 'cartao' | 'cards'>('bloco');
 
   return (
     <View style={{ flex: 1 }}>
       <View style={estilos.seletor}>
-        {(['bloco', 'cartao'] as const).map((a) => (
+        {ABAS.map((a) => (
           <Pressable
-            key={a}
-            onPress={() => setAba(a)}
-            style={[estilos.opcao, aba === a && estilos.opcaoAtiva]}
+            key={a.id}
+            onPress={() => setAba(a.id)}
+            style={[estilos.opcao, aba === a.id && estilos.opcaoAtiva]}
           >
-            <Text style={[estilos.opcaoTexto, aba === a && { color: '#fff' }]}>
-              {a === 'bloco' ? 'Novo bloco' : 'Novo cartão'}
+            <Text style={[estilos.opcaoTexto, aba === a.id && { color: '#fff' }]}>
+              {a.rotulo}
             </Text>
           </Pressable>
         ))}
       </View>
-      {aba === 'bloco' ? <NovoBloco /> : <NovoCartao />}
+      {aba === 'bloco' ? <NovoBloco /> : aba === 'cartao' ? <NovoCartao /> : <Meuscards />}
+      {aba === 'cartao' && <NovoCartao />}
+      {aba === 'cards' && <Meuscards />}
     </View>
   );
 }
