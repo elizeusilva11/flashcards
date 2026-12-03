@@ -63,7 +63,7 @@ export default function NovoBloco() {
 }
 
 const estilos = StyleSheet.create({
-  container: { flex: 1, padding: 20, paddingTop: 60 },
+  container: { flex: 1, padding: 20, paddingTop: 20},
   titulo: { fontSize: 24, fontWeight: 'bold', marginBottom: 16 },
   campo: {
     borderWidth: 1,

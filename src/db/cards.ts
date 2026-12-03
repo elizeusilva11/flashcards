@@ -90,14 +90,22 @@ export async function registrarRevisao(
     card.intervalo_dias,
     resposta
   );
-  await db.runAsync(
-    'UPDATE cards SET intervalo_dias = ?, proxima_revisao = ? WHERE id = ?',
-    intervalo_dias,
-    proxima_revisao,
-    card.id
-  );
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'UPDATE cards SET intervalo_dias = ?, proxima_revisao = ? WHERE id = ?',
+      intervalo_dias,
+      proxima_revisao,
+      card.id
+    );
+    await db.runAsync(
+      'INSERT INTO revisoes (card_id, bloco_id, resposta, data) VALUES (?, ?, ?, ?)',
+      card.id,
+      card.bloco_id,
+      resposta,
+      dataISO()
+    );
+  });
 }
-
 export async function listarTodosBlocos(db: SQLiteDatabase) {
   return db.getAllAsync<Bloco>('SELECT * FROM blocos ORDER BY nome');
 }
@@ -119,4 +127,12 @@ export async function atualizarCard(
 
 export async function excluirCard(db: SQLiteDatabase, id: number) {
   await db.runAsync('DELETE FROM cards WHERE id = ?', id);
+}
+export async function resumoInicio(db: SQLiteDatabase) {
+  const b = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM blocos');
+  const c = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM cards WHERE proxima_revisao <= ?',
+    dataISO()
+  );
+  return { blocos: b?.n ?? 0, paraRevisar: c?.n ?? 0 };
 }

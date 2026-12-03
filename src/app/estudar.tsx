@@ -1,5 +1,5 @@
 import Estudar from '@/telas/estudar';
 
-export default function Aba() {
+export default function Rota() {
   return <Estudar />;
 }

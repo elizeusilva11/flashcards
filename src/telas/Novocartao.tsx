@@ -106,7 +106,7 @@ export default function NovoCartao() {
 }
 
 const estilos = StyleSheet.create({
-  container: { flex: 1, padding: 20, paddingTop: 60 },
+  container: { flex: 1, padding: 20, paddingTop: 20 },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   vazio: { color: '#888', fontSize: 16 },
   titulo: { fontSize: 24, fontWeight: 'bold', marginBottom: 8 },
