@@ -19,6 +19,8 @@ import {
   excluirNota,
   type Nota,
 } from '@/db/notas';
+import { useLocalSearchParams } from 'expo-router';
+
 
 function formatarData(iso: string) {
   return new Date(iso).toLocaleDateString('pt-BR');
@@ -38,9 +40,10 @@ function Chip({ rotulo, ativo, onPress }: ChipProps) {
 
 export default function Notas() {
   const db = useSQLiteContext();
+  const { blocoId: blocoParam } = useLocalSearchParams<{ blocoId?: string }>();
   const [blocos, setBlocos] = useState<Bloco[]>([]);
   const [notas, setNotas] = useState<Nota[]>([]);
-  const [filtro, setFiltro] = useState<number | null>(null); // null = todas
+  const [filtro, setFiltro] = useState<number | null>(blocoParam ? Number(blocoParam) : null); 
 
   // null = editor fechado | { id: null } = nota nova | { id: 3 } = editando
   const [aberta, setAberta] = useState<{ id: number | null } | null>(null);

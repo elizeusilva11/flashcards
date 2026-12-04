@@ -7,48 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSQLiteContext } from 'expo-sqlite';
 import { resumoInicio } from '@/db/cards';
 import { APP_NOME, cores, gradientes } from '@/tema';
+import Item from '@/components/itemMenu';
 
-type Gradiente = readonly [string, string, ...string[]];
-
-type ItemProps = {
-  titulo: string;
-  subtitulo: string;
-  icone: keyof typeof Ionicons.glyphMap;
-  gradiente: Gradiente;
-  onPress: () => void;
-  largo?: boolean;
-};
-
-function Item({ titulo, subtitulo, icone, gradiente, onPress, largo }: ItemProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${titulo}. ${subtitulo}`}
-      style={({ pressed }) => ({
-        width: largo ? '100%' : '48%',
-        opacity: pressed ? 0.85 : 1,
-        transform: [{ scale: pressed ? 0.98 : 1 }],
-      })}
-    >
-      <LinearGradient
-        colors={gradiente}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={estilos.item}
-      >
-        <View style={estilos.itemIcone}>
-          <Ionicons name={icone} size={24} color="#fff" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={estilos.itemTitulo}>{titulo}</Text>
-          <Text style={estilos.itemSub}>{subtitulo}</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color="#fff" />
-      </LinearGradient>
-    </Pressable>
-  );
-}
 
 export default function Inicio() {
   const db = useSQLiteContext();

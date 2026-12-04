@@ -19,6 +19,9 @@ import {
   type Bloco,
   type Card,
 } from '@/db/cards';
+import { useLocalSearchParams } from 'expo-router';
+
+const { blocoId: blocoParam } = useLocalSearchParams<{ blocoId?: string }>();
 
 function formatarData(iso: string | null) {
   if (!iso) return '-';
@@ -36,13 +39,21 @@ export default function MeusCards() {
   const [pergunta, setPergunta] = useState('');
   const [resposta, setResposta] = useState('');
 
+  const { blocoId: blocoParam } = useLocalSearchParams<{ blocoId?: string }>();
+
   useEffect(() => {
-    (async () => {
-      const lista = await listarTodosBlocos(db);
-      setBlocos(lista);
-      if (lista.length > 0) setBlocoId(lista[0].id);
-    })();
-  }, [db]);
+  (async () => {
+    const lista = await listarTodosBlocos(db);
+    setBlocos(lista);
+    const inicial = blocoParam ? Number(blocoParam) : null;
+    if (inicial !== null && lista.some((b) => b.id === inicial)) {
+      setBlocoId(inicial);
+    } else if (lista.length > 0) {
+      setBlocoId(lista[0].id);
+    }
+  })();
+}, [db, blocoParam]);
+
 
   const carregarCards = useCallback(async () => {
     if (blocoId === null) return;

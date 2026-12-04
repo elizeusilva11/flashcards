@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { criarCard, listarTodosBlocos, type Bloco } from '@/db/cards';
+import { useLocalSearchParams } from 'expo-router';
 
 export default function NovoCartao() {
   const db = useSQLiteContext();
@@ -18,13 +19,20 @@ export default function NovoCartao() {
   const [resposta, setResposta] = useState('');
   const [aviso, setAviso] = useState('');
 
+  const { blocoId: blocoParam } = useLocalSearchParams<{ blocoId?: string }>();
+
   useEffect(() => {
-    (async () => {
-      const lista = await listarTodosBlocos(db);
-      setBlocos(lista);
-      if (lista.length > 0) setBlocoId(lista[0].id);
-    })();
-  }, [db]);
+  (async () => {
+    const lista = await listarTodosBlocos(db);
+    setBlocos(lista);
+    const inicial = blocoParam ? Number(blocoParam) : null;
+    if (inicial !== null && lista.some((b) => b.id === inicial)) {
+      setBlocoId(inicial);
+    } else if (lista.length > 0) {
+      setBlocoId(lista[0].id);
+    }
+  })();
+}, [db, blocoParam]);
 
   async function salvar() {
     if (blocoId === null || !pergunta.trim() || !resposta.trim()) {

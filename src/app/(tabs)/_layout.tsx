@@ -33,6 +33,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Início',tabBarIcon: icone('home') }} />
+      <Tabs.Screen name="biblioteca" options={{ title: 'Biblioteca', tabBarIcon: icone('library') }} />
       <Tabs.Screen name="estatisticas" options={{ title: 'Estatísticas', tabBarIcon: icone('stats-chart') }} />
       <Tabs.Screen name="configuracoes" options={{ title: 'Configurações', tabBarIcon: icone('settings') }} />
       <Tabs.Screen name="sobre" options={{ title: 'Sobre', tabBarIcon: icone('information-circle') }} />

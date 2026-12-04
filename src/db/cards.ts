@@ -72,15 +72,26 @@ export async function listarCards(db: SQLiteDatabase, blocoId: number) {
   );
 }
 
-export async function listarCardsParaRevisar(db: SQLiteDatabase) {
-  const hoje = new Date().toISOString().slice(0, 10);
+export async function listarCardsParaRevisar(
+  db: SQLiteDatabase,
+  blocoId: number | null = null
+) {
+  const hoje = dataISO();
+  if (blocoId === null) {
+    return db.getAllAsync<Card>(
+      'SELECT * FROM cards WHERE proxima_revisao <= ? ORDER BY proxima_revisao',
+      hoje
+    );
+  }
   return db.getAllAsync<Card>(
-    'SELECT * FROM cards WHERE proxima_revisao <= ? ORDER BY proxima_revisao',
-    hoje
+    'SELECT * FROM cards WHERE proxima_revisao <= ? AND bloco_id = ? ORDER BY proxima_revisao',
+    hoje,
+    blocoId
   );
-
-
 }
+
+
+
 export async function registrarRevisao(
   db: SQLiteDatabase,
   card: Card,

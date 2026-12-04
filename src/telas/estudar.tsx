@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
   listarCardsParaRevisar,
@@ -21,24 +21,26 @@ export default function Estudar() {
   const [fila, setFila] = useState<Card[]>([]);
   const [indice, setIndice] = useState(0);
   const [mostrarResposta, setMostrarResposta] = useState(false);
-
+  const { blocoId } = useLocalSearchParams<{ blocoId?: string }>();
+  const filtroBloco = blocoId ? Number(blocoId) : null;
+  
   // Recarrega os cards toda vez que a aba ganha foco
-  useFocusEffect(
-    useCallback(() => {
-      let ativo = true;
-      (async () => {
-        const lista = await listarCardsParaRevisar(db);
-        if (ativo) {
-          setFila(lista);
-          setIndice(0);
-          setMostrarResposta(false);
-        }
-      })();
-      return () => {
-        ativo = false;
-      };
-    }, [db])
-  );
+   useFocusEffect(
+      useCallback(() => {
+        let ativo = true;
+        (async () => {
+          const lista = await listarCardsParaRevisar(db, filtroBloco);
+          if (ativo) {
+            setFila(lista);
+            setIndice(0);
+            setMostrarResposta(false);
+          }
+        })();
+        return () => {
+          ativo = false;
+        };
+      }, [db, filtroBloco])
+    );
 
   async function responder(resposta: Resposta) {
     await registrarRevisao(db, fila[indice], resposta);
